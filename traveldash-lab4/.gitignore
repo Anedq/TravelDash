@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.django-dev-key
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.coverage*
+htmlcov/
+staticfiles/
+/media/*
+!/media/demo/

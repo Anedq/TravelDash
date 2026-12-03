@@ -1,0 +1,25 @@
+{% extends "agency/base.html" %}
+{% block title %}{% if mode == 'register' %}Регистрация{% else %}Вход{% endif %}{% endblock %}
+{% block page_title %}{% if mode == 'register' %}Регистрация{% else %}Вход{% endif %}{% endblock %}
+{% block content %}
+  <section class="panel auth-panel">
+    <h2>{% if mode == 'register' %}Создать учётную запись{% else %}Войти в TravelDash{% endif %}</h2>
+    <p class="subtle">В кабинете можно сохранять выбранные туры, оформлять заказы и писать нам.</p>
+    {% if registered %}<p class="notice success" role="status">Учётная запись создана. Теперь можно войти.</p>{% endif %}
+    <form class="form" method="post" action="/api/{{ mode }}" data-api-form="/api/{{ mode }}" data-method="POST">
+      {% csrf_token %}
+      {% if mode == 'register' %}<label>Имя<input name="name" required minlength="2" maxlength="100" autocomplete="name"></label>{% endif %}
+      <label>Электронная почта<input name="email" type="email" required maxlength="254" autocomplete="username" placeholder="name@example.com"></label>
+      <label>Пароль<input name="password" type="password" required {% if mode == 'register' %}minlength="8" autocomplete="new-password"{% else %}autocomplete="current-password"{% endif %} maxlength="128"></label>
+      {% if mode == 'register' %}
+        <label>Повтори пароль<input name="confirm_password" type="password" required minlength="8" maxlength="128" autocomplete="new-password" data-match="password"></label>
+        <p class="subtle form-hint">Не менее 8 символов. Используй тестовые данные для лабораторной.</p>
+        <label class="checkbox"><input type="checkbox" name="consent" required><span>Даю <a href="{% url 'consent' %}" target="_blank" rel="noopener">согласие на обработку персональных данных</a>.</span></label>
+        <p class="subtle form-hint"><a href="{% url 'privacy' %}" target="_blank" rel="noopener">Политика конфиденциальности</a> доступна отдельно.</p>
+      {% endif %}
+      <div class="notice" data-form-status aria-live="polite" hidden></div>
+      <button type="submit" class="button primary">{% if mode == 'register' %}Зарегистрироваться{% else %}Войти{% endif %}</button>
+    </form>
+    <p class="subtle auth-link">{% if mode == 'register' %}Есть аккаунт? <a href="{% url 'login' %}">Войти</a>{% else %}Нет аккаунта? <a href="{% url 'register' %}">Зарегистрироваться</a>{% endif %}</p>
+  </section>
+{% endblock %}

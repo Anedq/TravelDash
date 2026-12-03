@@ -1,0 +1,11 @@
+<article class="tour-card">
+  <a href="{{ tour.get_absolute_url }}" class="tour-art" aria-label="{{ tour.name }}">
+    {% if tour.image %}<img src="{{ tour.image.url }}" alt="" loading="lazy">{% endif %}
+    <span><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>{{ tour.category.name }}</span>
+  </a>
+  <div class="tour-body">
+    <h3><a href="{{ tour.get_absolute_url }}">{{ tour.name }}</a></h3>
+    <p>{{ tour.short_description }}</p>
+    <div class="tour-bottom"><span><small>За туриста</small><strong>{{ tour.price|floatformat:"-2g" }} ₽</strong></span><a href="{{ tour.get_absolute_url }}" class="button outline">Подробнее</a></div>
+  </div>
+</article>

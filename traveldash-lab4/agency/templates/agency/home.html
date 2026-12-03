@@ -1,0 +1,30 @@
+{% extends "agency/base.html" %}
+{% block content %}
+  <div class="section-title"><h2>Ближайшие путешествия</h2><a href="{% url 'catalog' %}">Все туры <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+  {% if slides %}
+  <section class="slider" data-slider aria-label="Предложения турагентства" aria-roledescription="карусель">
+    {% for tour in slides %}
+    <article class="slide" data-slide {% if not forloop.first %}hidden{% endif %} aria-label="{{ forloop.counter }} из {{ slides|length }}">
+      {% if tour.image %}<img class="slide-photo" src="{{ tour.image.url }}" alt="" {% if not forloop.first %}loading="lazy"{% endif %}>{% endif %}
+      <div class="slide-copy">
+        <span class="slide-destination"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>{{ tour.category.name }}</span>
+        <h3>{{ tour.name }}</h3>
+        <p>{{ tour.short_description }}</p>
+        <a class="button white" href="{{ tour.get_absolute_url }}">Посмотреть тур <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+    </article>
+    {% endfor %}
+    {% if slides|length > 1 %}
+    <div class="slider-controls">
+      <button type="button" class="slide-arrow backward" data-slide-step="-1" aria-label="Предыдущий слайд"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      <div class="slider-dots">{% for tour in slides %}<button type="button" data-slide-index="{{ forloop.counter0 }}" aria-label="Слайд {{ forloop.counter }}: {{ tour.name }}" aria-pressed="{{ forloop.first|yesno:'true,false' }}"></button>{% endfor %}</div>
+      <button type="button" class="slide-arrow" data-slide-step="1" aria-label="Следующий слайд"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+    </div>
+    {% endif %}
+  </section>
+  {% else %}<div class="panel empty">Пока нет доступных туров.</div>{% endif %}
+  <div class="section-title separated"><h2>Популярные туры</h2><a href="{% url 'catalog' %}">В каталог <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+  <section class="tour-grid" aria-label="Популярные туры">
+    {% for tour in tours %}{% include "agency/tour_card.html" %}{% empty %}<p class="panel empty">Каталог пока пуст.</p>{% endfor %}
+  </section>
+{% endblock %}

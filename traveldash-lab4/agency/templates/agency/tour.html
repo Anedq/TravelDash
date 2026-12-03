@@ -1,0 +1,33 @@
+{% extends "agency/base.html" %}
+{% block title %}{{ tour.meta_title|default:tour.name }}{% endblock %}
+{% block page_title %}Туры{% endblock %}
+{% block meta %}
+  <meta name="description" content="{{ tour.meta_description|default:tour.short_description }}">
+  <meta name="keywords" content="{{ tour.meta_keywords }}">
+{% endblock %}
+{% block content %}
+  <div class="section-title"><h2>{{ tour.name }}</h2><a href="{% url 'catalog' %}">Все туры <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+  <article class="panel tour-detail">
+    {% if tour.image %}<img class="detail-cover" src="{{ tour.image.url }}" alt="{{ tour.category.name }}">{% endif %}
+    <div class="detail-info">
+      <span class="pill selected">{{ tour.category.name }}</span>
+      <p>{{ tour.description|linebreaksbr }}</p>
+      <dl class="tour-facts">
+        <div><dt>Туроператор</dt><dd>{{ tour.manufacturer.name }}</dd></div>
+        {% for fact in tour.properties.all %}
+        <div><dt>{{ fact.property_name }}</dt><dd>{{ fact.property_value }}{% if fact.property_price %} · +{{ fact.property_price|floatformat:"-2g" }} ₽{% endif %}</dd></div>
+        {% endfor %}
+      </dl>
+      <div class="detail-bottom">
+        <div><small>Цена за туриста</small><strong>{{ tour.price|floatformat:"-2g" }} ₽</strong></div>
+        <button type="button" class="button primary" data-add-tour="{{ tour.pk }}"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>В корзину</button>
+      </div>
+    </div>
+  </article>
+  {% if tour.images.all %}
+  <section class="gallery">
+    <h2>Фотографии</h2>
+    {% for photo in tour.images.all %}<figure><img src="{{ photo.image.url }}" alt="{{ photo.title }}" loading="lazy"><figcaption>{{ photo.title }}</figcaption></figure>{% endfor %}
+  </section>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "agency/base.html" %}
+{% block title %}Туры{% endblock %}
+{% block page_title %}Туры{% endblock %}
+{% block content %}
+  <div class="section-title"><h2>Каталог путешествий</h2></div>
+  <div class="filters" aria-label="Фильтр по направлениям">
+    <a class="pill {% if not selected_category %}selected{% endif %}" href="{% url 'catalog' %}">Все направления</a>
+    {% for category in categories %}<a class="pill {% if selected_category == category.alias %}selected{% endif %}" href="?category={{ category.alias }}">{{ category.name }}</a>{% endfor %}
+  </div>
+  <section class="tour-grid" aria-label="Туры">
+    {% for tour in tours %}{% include "agency/tour_card.html" %}{% empty %}<p class="panel empty">В этой категории пока нет туров.</p>{% endfor %}
+  </section>
+{% endblock %}

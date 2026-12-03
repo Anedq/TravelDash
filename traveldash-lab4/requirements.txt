@@ -1,0 +1,8 @@
+Django==5.2.19
+psycopg[binary]==3.3.9
+argon2-cffi==25.1.0
+python-dotenv==1.2.4
+Pillow==12.3.0
+dj-database-url>=3,<4
+whitenoise>=6.9,<7
+gunicorn>=23,<26; platform_system != "Windows"

@@ -1,0 +1,70 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2455f5">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  {% block meta %}{% endblock %}
+  <title>{% block title %}Обзор{% endblock %} · TravelDash</title>
+  <link rel="icon" href="{% static 'agency/assets/favicon.svg' %}">
+  <link rel="stylesheet" href="{% static 'agency/fonts.css' %}">
+  <link rel="stylesheet" href="{% static 'agency/styles.css' %}">
+  <script src="{% static 'agency/app.js' %}" defer></script>
+</head>
+<body data-cart-scope="{% if user.is_authenticated %}user-{{ user.pk }}{% else %}guest{% endif %}">
+  <svg class="svg-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-plane" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7Zm0 0L11 13"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3Z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><path d="M2 4h3l2.5 11h12L22 7H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 4H4v16h6m-1-8h12m-4-4 4 4-4 4"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="white"/><circle cx="15" cy="17" r="2" fill="white"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  </svg>
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+  {% with active=request.resolver_match.url_name %}
+  <aside class="sidebar">
+    <a class="brand" href="{% url 'home' %}"><svg class="icon" aria-hidden="true"><use href="#i-plane"/></svg><span>Travel<span>Dash.</span></span></a>
+    <nav class="navigation" aria-label="Основная навигация">
+      <span class="nav-label">ТУРАГЕНТСТВО</span>
+      <a href="{% url 'home' %}" {% if active == 'home' %}aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Обзор</a>
+      <a href="{% url 'catalog' %}" {% if active == 'catalog' or active == 'tour_detail' or active == 'search' %}aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>Туры</a>
+      <a href="{% url 'cart' %}" {% if active == 'cart' %}aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg>Корзина <span class="cart-badge" data-cart-count hidden>0</span></a>
+      <a href="{% url 'account' %}" {% if active == 'account' %}aria-current="page"{% endif %}><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>Личный кабинет</a>
+      {% if user.is_staff %}<a href="{% url 'admin:index' %}"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>Админка</a>{% endif %}
+    </nav>
+    <div class="sidebar-note"><svg class="icon" aria-hidden="true"><use href="#i-plane"/></svg><strong>Мир ближе,<br>чем кажется</strong><a href="{% url 'catalog' %}">Подобрать тур <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+  </aside>
+  {% endwith %}
+  <div class="workspace">
+    <header class="topbar">
+      <h1>{% block page_title %}Обзор{% endblock %}</h1>
+      <div class="top-tools">
+        <form class="header-search" action="{% url 'search' %}" method="get" role="search">
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <input type="search" name="q" aria-label="Поиск туров" placeholder="Поиск туров" maxlength="100" required value="{{ query }}">
+          <button type="submit" aria-label="Найти" title="Найти"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        </form>
+        {% if user.is_authenticated %}
+          <a class="top-account" href="{% url 'account' %}"><span class="initial">{{ user.name|first|upper }}</span><span class="top-name">{{ user.name }}</span></a>
+        {% else %}
+          <a class="top-account" href="{% url 'login' %}"><span class="initial"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg></span><span>Войти</span></a>
+        {% endif %}
+      </div>
+    </header>
+    <main id="content" class="content"><noscript><p class="notice">Для работы форм и корзины включи JavaScript.</p></noscript>{% block content %}{% endblock %}</main>
+    <footer class="footer">
+      <span>TravelDash · Учебное турагентство</span>
+      <div><a href="{% url 'privacy' %}" target="_blank" rel="noopener">Политика конфиденциальности</a><a href="{% url 'privacy_download' %}" download>Скачать</a></div>
+    </footer>
+  </div>
+  <div class="toast" data-toast role="status" hidden></div>
+</body>
+</html>

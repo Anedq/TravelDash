@@ -1,0 +1,45 @@
+{% extends "agency/base.html" %}
+{% block title %}Личный кабинет{% endblock %}
+{% block page_title %}Личный кабинет{% endblock %}
+{% block content %}
+  <div class="section-title account-heading"><h2>Добро пожаловать, {{ user.name }}</h2><button type="button" class="button outline" data-logout><svg class="icon" aria-hidden="true"><use href="#i-exit"/></svg>Выйти</button></div>
+  <div class="account-grid" data-account>
+    <section class="panel">
+      <h3>Профиль</h3>
+      <p class="subtle" data-profile-info></p>
+      <form class="form" method="post" action="/api/profile" data-api-form="/api/profile" data-method="PUT" data-success="Профиль сохранён.">
+        {% csrf_token %}
+        <label>Имя<input name="name" required minlength="2" maxlength="100" value="{{ user.name }}" autocomplete="name"></label>
+        <label>Электронная почта<input name="email" type="email" required maxlength="254" value="{{ user.email }}" autocomplete="email"></label>
+        <div class="notice" data-form-status aria-live="polite" hidden></div>
+        <button type="submit" class="button primary">Сохранить профиль</button>
+      </form>
+    </section>
+    <section class="panel">
+      <h3>Смена пароля</h3>
+      <form class="form" method="post" action="/api/password" data-api-form="/api/password" data-method="POST" data-success="Пароль изменён.">
+        {% csrf_token %}
+        <label>Текущий пароль<input name="old_password" type="password" required maxlength="128" autocomplete="current-password"></label>
+        <label>Новый пароль<input name="new_password1" type="password" required minlength="8" maxlength="128" autocomplete="new-password"></label>
+        <label>Повтори новый пароль<input name="new_password2" type="password" required minlength="8" maxlength="128" autocomplete="new-password" data-match="new_password1"></label>
+        <div class="notice" data-form-status aria-live="polite" hidden></div>
+        <button type="submit" class="button primary">Изменить пароль</button>
+      </form>
+    </section>
+    <section class="panel">
+      <h3>Обратная связь</h3>
+      <form class="form" method="post" action="/api/feedback" data-api-form="/api/feedback" data-method="POST" data-success="Обращение отправлено.">
+        {% csrf_token %}
+        <label>Тема<input name="subject" required minlength="2" maxlength="150"></label>
+        <label>Сообщение<textarea name="message" required minlength="10" maxlength="4000" rows="4"></textarea></label>
+        <label>Оценка, если это отзыв<select name="rating"><option value="">Без оценки</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+        <div class="notice" data-form-status aria-live="polite" hidden></div>
+        <button type="submit" class="button primary">Отправить</button>
+      </form>
+    </section>
+    <section class="panel"><h3>Мои обращения</h3><div class="records" data-feedback-list><p class="subtle">Загрузка…</p></div></section>
+    <section class="panel"><h3>Мои заказы</h3><div class="records" data-order-list><p class="subtle">Загрузка…</p></div></section>
+    <section class="panel"><h3>Последние действия</h3><div class="records" data-action-list><p class="subtle">Загрузка…</p></div></section>
+  </div>
+  <section class="panel session-panel"><h3>В текущей сессии</h3><div class="session-grid"><div><h4>Просмотренные туры</h4><ul data-recent-views class="simple-list"></ul></div><div><h4>История поиска</h4><ul data-recent-search class="simple-list"></ul></div></div></section>
+{% endblock %}

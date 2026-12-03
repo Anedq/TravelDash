@@ -1,0 +1,21 @@
+{% extends "agency/base.html" %}
+{% block title %}Корзина{% endblock %}
+{% block page_title %}Корзина{% endblock %}
+{% block content %}
+  <div class="section-title"><h2>Выбранные туры</h2><a href="{% url 'catalog' %}">В каталог <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+  <div class="cart-layout" data-cart-page>
+    <section class="panel" aria-label="Позиции корзины"><div data-cart-items class="records"><p class="subtle">Загрузка корзины…</p></div></section>
+    <section class="panel cart-summary">
+      <h3>Итого</h3><strong data-cart-total>0 ₽</strong>
+      <p class="subtle">Стоимость всех выбранных мест.</p>
+      {% if user.is_authenticated %}
+      <button class="button primary" type="button" data-checkout disabled>Оформить заказ</button>
+      <p class="subtle">Учебный заказ без оплаты.</p>
+      {% else %}
+      <a class="button primary" href="{% url 'login' %}?next=/cart/">Войти для оформления</a>
+      <p class="subtle">После входа туры добавятся в корзину аккаунта.</p>
+      {% endif %}
+      <div class="notice" data-cart-status aria-live="polite" hidden></div>
+    </section>
+  </div>
+{% endblock %}

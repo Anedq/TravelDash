@@ -1,0 +1,8 @@
+{% extends "agency/base.html" %}
+{% block title %}Поиск{% endblock %}
+{% block page_title %}Поиск{% endblock %}
+{% block content %}
+  <div class="section-title"><h2>Результаты поиска{% if query %}: «{{ query }}»{% endif %}</h2></div>
+  <p class="subtle" data-search-status role="status">{% if query %}Ищем по названию и описанию тура…{% else %}Введи запрос в строке поиска.{% endif %}</p>
+  <div class="tour-grid" data-search-results data-query="{{ query }}"></div>
+{% endblock %}
