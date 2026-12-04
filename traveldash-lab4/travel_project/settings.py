@@ -24,11 +24,19 @@ if not SECRET_KEY:
 
 ALLOWED_HOSTS = [
     host.strip()
-    for host in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
-    if host.strip()
+    for host in os.getenv("DJANGO_ALLOWED_HOSTS", "").split(",")
+    if host.strip() and host.strip() != "*"
 ]
-if not DEBUG and (not os.getenv("DJANGO_ALLOWED_HOSTS") or "*" in ALLOWED_HOSTS or not ALLOWED_HOSTS):
-    raise ImproperlyConfigured("Задайте DJANGO_ALLOWED_HOSTS: имя хоста без https:// и без пути.")
+render_hostname = os.getenv("RENDER_EXTERNAL_HOSTNAME", "").strip()
+if not ALLOWED_HOSTS:
+    ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+    if not DEBUG and not render_hostname:
+        # Allow Netrun until its assigned hostname is configured explicitly.
+        ALLOWED_HOSTS.append(".netrun.io")
+# Render provides the service's exact public hostname. Include it for both
+# health checks and the HTTPS origin checks on login and registration forms.
+if not DEBUG and render_hostname and render_hostname not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(render_hostname)
 CSRF_TRUSTED_ORIGINS = [
     f"https://{host}" for host in ALLOWED_HOSTS if not DEBUG and not host.startswith(".")
 ] + [
@@ -129,6 +137,6 @@ USE_I18N = True
 USE_TZ = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 STATIC_URL = "/static/"
-STATIC_ROOT = BASE_DIR / "staticfiles"
+STATIC_ROOT = Path(os.getenv("DJANGO_STATIC_ROOT") or (BASE_DIR / "staticfiles"))
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
